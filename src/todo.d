@@ -350,6 +350,12 @@ void main(string[] args)
 {
     auto state = new State;
 
+    initializeGitRepo();
+    scope (exit)
+    {
+        shutdownGitRepo();
+    }
+
     auto dirName = expandTilde("~/.config/todod/");
     mkdirRecurse(dirName);
     auto gitRepo = openRepo(dirName);

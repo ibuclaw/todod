@@ -10,7 +10,7 @@ import std.stdio;
 import std.string;
 import std.uuid;
 
-import deimos.git2.all;
+import libgit2;
 
 import todod.commandline;
 import todod.state;
@@ -97,6 +97,18 @@ struct GitRepo
     }
 }
 
+// Initialize libgit2 library before any API calls
+void initializeGitRepo()
+{
+    enforce(git_libgit2_init() >= 0, "libgit2 initialization failed");
+}
+
+// Teardown libgit2 library
+void shutdownGitRepo()
+{
+    git_libgit2_shutdown();
+}
+
 /// Open (or initializes when not exists) a repository in the given path
 GitRepo openRepo(string repoPath)
 {
@@ -176,15 +188,12 @@ void gitPush(GitRepo gr)
 {
     git_repository* repo = gr.repo;
     git_remote* remote;
-    if (git_remote_load(&remote, repo, "origin") == 0)
+    if (git_remote_lookup(&remote, repo, "origin") == -1)
     {
-        enforce(git_remote_connect(remote, GIT_DIRECTION_PUSH) == 0, "Connection failed");
-        git_push* push;
-        enforce(git_push_new(&push, remote) == 0);
-        enforce(git_push_add_refspec(push, "refs/heads/master:refs/heads/master") == 0);
-        enforce(git_push_finish(push) == 0);
-        git_remote_disconnect(remote);
-        enforce(git_remote_update_tips(remote) == 0);
+        const refspecs = git_strarray(cast(char**) "refs/heads/master:refs/heads/master".ptr, 1);
+        auto push_opts = GIT_PUSH_OPTIONS_INIT;
+        enforce(git_remote_push(remote, &refspecs, &push_opts) == 0);
+        git_remote_free(remote);
     }
     else
     {
@@ -197,28 +206,31 @@ void gitPull(GitRepo gr)
 {
     git_repository* repo = gr.repo;
     git_remote* remote;
-    if (git_remote_load(&remote, repo, "origin") == 0)
+    if (git_remote_lookup(&remote, repo, "origin") == 0)
     {
-        enforce(git_remote_fetch(remote) == 0); // Get fetch head
+        // Fetch remote changes
+        enforce(git_remote_fetch(remote, null, null, null) == 0);
+        // Get FETCH_HEAD
         git_object* fetch_head;
         enforce(git_revparse_single(&fetch_head, repo, "FETCH_HEAD") == 0);
-        git_oid* fetch_head_id = cast(git_oid*) fetch_head;
-        git_merge_head* merge_fetch_head;
-        //git_merge_head_from_oid(&merge_fetch_head, repo, fetch_head_id);
-        enforce(git_merge_head_from_fetchhead(&merge_fetch_head, repo,
+        // Get the OID
+        const(git_oid)* fetch_head_id = git_object_id(fetch_head);
+        // Create annotated commit
+        git_annotated_commit* merge_fetch_head;
+        enforce(git_annotated_commit_from_fetchhead(&merge_fetch_head, repo,
                 "master", "origin", fetch_head_id) == 0);
-
-        const(git_merge_head)* their_head = merge_fetch_head;
-        git_merge_result* result;
-        git_merge_opts* merge_opts;
-        size_t length = 1;
-        enforce(git_merge(&result, repo, &their_head, length, null) == 0);
+        // Merge
+        const(git_annotated_commit)* their_head = merge_fetch_head;
+        enforce(git_merge(repo, &their_head, 1, null, null) == 0);
+        // Cleanup
+        git_annotated_commit_free(merge_fetch_head);
+        git_object_free(fetch_head);
+        git_remote_free(remote);
     }
     else
     {
         debug writeln("No remote found");
     }
-
 }
 
 /// Add storage sub commands to the command list
