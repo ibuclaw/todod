@@ -164,7 +164,7 @@ Todo toTodo(const JSONValue json)
         t.id = UUID(jsonAA["id"].str);
     if ("weight" in jsonAA)
     {
-        if (jsonAA["weight"].type == JSON_TYPE.FLOAT)
+        if (jsonAA["weight"].type == JSONType.float_)
             t.weight = jsonAA["weight"].floating;
         else
             t.weight = cast(double)(jsonAA["weight"].integer);
@@ -200,7 +200,7 @@ Todo toTodo(const JSONValue json, Tags tags)
         t.id = UUID(jsonAA["id"].str);
     if ("weight" in jsonAA)
     {
-        if (jsonAA["weight"].type == JSON_TYPE.FLOAT)
+        if (jsonAA["weight"].type == JSONType.float_)
             t.weight = jsonAA["weight"].floating;
         else
             t.weight = cast(double)(jsonAA["weight"].integer);

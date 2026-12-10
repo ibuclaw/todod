@@ -70,7 +70,7 @@ double[string] loadDefaultWeights(string fileName)
             {
                 if (k in json)
                 {
-                    if (json[k].type == JSON_TYPE.INTEGER)
+                    if (json[k].type == JSONType.integer)
                         weights[k] = to!double(json[k].integer);
                     else
                         weights[k] = json[k].floating;

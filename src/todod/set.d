@@ -151,7 +151,7 @@ JSONValue[] toJSON(T)(Set!T set)
 Set!T jsonToSet(T)(in JSONValue json, T delegate(in JSONValue) convert)
 {
     Set!T set;
-    assert(json.type == JSON_TYPE.ARRAY);
+    assert(json.type == JSONType.array);
     foreach (js; json.array)
         set.add(convert(js));
     return set;
