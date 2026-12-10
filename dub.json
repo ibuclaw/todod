@@ -15,12 +15,12 @@
 		"name": "shell",
 		"targetType": "executable",
 		"targetPath": "bin",
-		"mainSourceFile": "src/todo.d",
+		"mainSourceFile": "src/todo.d"
 	},
 	{
 		"name": "todod",
 		"targetType": "library",
-		"excludedSourceFiles": [ "src/todo.d" ],
+		"excludedSourceFiles": [ "src/todo.d" ]
 	}
 	]
 }
