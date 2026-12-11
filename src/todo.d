@@ -33,7 +33,7 @@ import std.string;
 import std.uuid;
 
 import core.stdc.string, core.stdc.stdlib, std.stdio;
-import deimos.linenoise;
+import liblinenoise;
 
 import todod.commandline;
 import todod.date;
@@ -45,29 +45,28 @@ import todod.storage;
 import todod.tag;
 import todod.todo;
 
-extern (C) void completion(const char* buf, linenoiseCompletions* lc)
+void completion(string buf, ref linenoiseCompletions lc)
 {
-    string mybuf = to!string(buf);
-    if (match(mybuf, "^[A-z]+$"))
+    if (match(buf, "^[A-z]+$"))
     {
         // Main commands
         string[] commandKeys = commands.commands;
-        auto regex_buf = "^" ~ mybuf;
+        auto regex_buf = "^" ~ buf;
         auto matching_commands = filter!(a => match(a, regex_buf))(commandKeys);
         foreach (com; matching_commands)
         {
-            linenoiseAddCompletion(lc, std.string.toStringz(com ~ " "));
+            linenoiseAddCompletion(lc, com ~ " ");
         }
     }
     else
     {
-        auto m = match(mybuf, r"^([A-z]+) (.*)$");
+        auto m = match(buf, r"^([A-z]+) (.*)$");
         if (m)
         {
             auto matching_commands = commands.completionOptions(m.captures[1], m.captures[2]);
             foreach (com; matching_commands)
             {
-                linenoiseAddCompletion(lc, std.string.toStringz(com));
+                linenoiseAddCompletion(lc, com);
             }
         }
     }
@@ -385,9 +384,9 @@ void main(string[] args)
     // LineNoise setup
     auto historyFile = dirName ~ "history.txt";
     linenoiseSetCompletionCallback(&completion);
-    linenoiseHistoryLoad(std.string.toStringz(historyFile)); /* Load the history at startup */
+    linenoiseHistoryLoad(historyFile); /* Load the history at startup */
 
-    char* line;
+    string line;
 
     auto fileNames = ["todos.json", "tags.json", "dependencies.json"];
 
@@ -407,7 +406,7 @@ void main(string[] args)
     while (!quit && (line = linenoise("todod> ")) !is null)
     {
         /* Do something with the string. */
-        if (!strncmp(line, "quit", 4))
+        if (line == "quit")
         {
             quit = true;
         }
@@ -434,9 +433,8 @@ void main(string[] args)
                 state = handleMessage(commands[0], commands[2], state);
             }
             linenoiseHistoryAdd(line); /* Add to the history. */
-            linenoiseHistorySave(std.string.toStringz(historyFile)); /* Save the history on disk. */
+            linenoiseHistorySave(historyFile); /* Save the history on disk. */
         }
-        free(line);
         writeTodos(state.todos, gitRepo);
         writeTags(state.tags, gitRepo);
         writeDependencies(state.dependencies, gitRepo);

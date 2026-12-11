@@ -6,7 +6,6 @@
 	"license": "GPL-3.0",
 	"libs": ["curl", "git2"],
 	"dependencies": {
-		"linenoise": "~master",
 		"stochastic": "0.3.0",
 		"libgit2-d": "1.6.0",
 		"colorize": ">=1.0.5"

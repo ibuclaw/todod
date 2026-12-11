@@ -10,19 +10,7 @@ http://lifehacker.com/5704856/the-autofocus-productivity-method-stop-maintaining
 
 Main dependecies:
 
-- linenoise
 - libgit2
-
-### Linenoise
-
-For command line Tab completion Todod depends on linenoise: 
-https://github.com/antirez/linenoise.git
-After cloning the repository you need to create a static library as follows:
-
-		gcc -c -o linenoise.o linenoise.c
-		ar rcs liblinenoise.a linenoise.o
-
-and move the resulting static library to somewhere D can find it (e.g. /usr/lib/).
 
 ### Libgit2
 
